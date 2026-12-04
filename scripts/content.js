@@ -16,14 +16,14 @@
   // WR language codes → BCP 47 for lang=""; codes not listed are already valid.
   const LANG_TAGS = { gr: 'el', cz: 'cs' };
 
-  const favoritesApi = window.WRFavorites || null;
+  const favoritesApi = globalThis.WRFavorites || null;
 
   // Chrome's own PDF viewer: this document is only a shell around a viewer
   // frame that extensions can't reach (no selection, clicks or keys from it).
   const isChromePdfViewer = document.contentType === 'application/pdf';
 
   // The extension's PDF.js viewer, which loads this file as a page script.
-  const isExtensionPage = location.protocol === 'chrome-extension:';
+  const isExtensionPage = location.protocol === 'chrome-extension:' || location.protocol === 'moz-extension:';
 
   // ── Settings ────────────────────────────────────────────────────────────────
 

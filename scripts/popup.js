@@ -344,8 +344,18 @@ async function playWRAudio(accent) {
     };
     const base = resolvedAccent.split('-')[0];
     const ttsLang = ttsMap[base] || resolvedAccent;
-    document.getElementById('ipa-inline').textContent = `No audio found; using Chrome TTS (${ttsLang}).`;
-    if (fallbackWord) chrome.tts.speak(fallbackWord, { lang: ttsLang, rate: 0.8 });
+    // Firefox has no chrome.tts; the Web Speech API does the same job there.
+    const hasChromeTts = !!chrome.tts;
+    document.getElementById('ipa-inline').textContent = `No audio found; using ${hasChromeTts ? 'Chrome' : 'browser'} TTS (${ttsLang}).`;
+    if (fallbackWord && hasChromeTts) {
+      chrome.tts.speak(fallbackWord, { lang: ttsLang, rate: 0.8 });
+    } else if (fallbackWord) {
+      const utterance = new SpeechSynthesisUtterance(fallbackWord);
+      utterance.lang = ttsLang;
+      utterance.rate = 0.8;
+      speechSynthesis.cancel(); // like chrome.tts.speak, replace any speech in progress
+      speechSynthesis.speak(utterance);
+    }
     return;
   }
 
@@ -632,7 +642,7 @@ window.onload = async () => {
   try {
     [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      function: () => getSelection().toString()
+      func: () => getSelection().toString()
     });
   } catch (_) {
     return; // unsupported page (e.g. chrome://extensions)

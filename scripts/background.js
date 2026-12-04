@@ -9,7 +9,10 @@ const WR_BASE = 'https://www.wordreference.com';
 
 // Favorites storage runs only here; pages and content scripts forward their
 // calls through the 'wr-favorites' message (see scripts/favorites.js).
-importScripts('/scripts/favorites.js');
+// Chrome runs this file as a service worker and loads favorites.js here.
+// Firefox runs it in a background page, where the manifest's
+// background.scripts has already loaded favorites.js.
+if (typeof importScripts === 'function') importScripts('/scripts/favorites.js');
 const FAVORITES_OPS = new Set([
   'listFavorites', 'isFavorite', 'isFavoriteId', 'addFavorite', 'removeFavorite', 'clearFavorites'
 ]);

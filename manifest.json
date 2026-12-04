@@ -2,6 +2,15 @@
    "author": "WordReference Dictionary Extension",
    "manifest_version": 3,
    "minimum_chrome_version": "125",
+   "browser_specific_settings": {
+      "gecko": {
+         "id": "wordreference-dictionary@abdullahkavakli.github.io",
+         "strict_min_version": "142.0",
+         "data_collection_permissions": {
+            "required": [ "websiteContent", "searchTerms" ]
+         }
+      }
+   },
    "default_locale": "en",
    "name": "__MSG_extName__",
    "short_name": "__MSG_extShortName__",
@@ -42,7 +51,8 @@
    ],
 
    "background": {
-      "service_worker": "scripts/background.js"
+      "service_worker": "scripts/background.js",
+      "scripts": [ "scripts/favorites.js", "scripts/background.js" ]
    },
 
    "content_scripts": [
@@ -55,6 +65,10 @@
    ],
 
    "options_page": "info.html",
+   "options_ui": {
+      "page": "info.html",
+      "open_in_tab": true
+   },
 
    "commands": {
       "_execute_action": {

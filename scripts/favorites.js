@@ -2,9 +2,10 @@
  * WordReference Dictionary Extension
  * Favorites storage helpers (local only).
  *
- * Only the background service worker touches storage: its queue orders
- * every favorites change. Pages and content scripts load their own copy of
- * this file, which forwards each call to the worker.
+ * Only the background context (Chrome's service worker, Firefox's
+ * background page) touches storage: its queue orders every favorites
+ * change. Pages and content scripts load their own copy of this file, which
+ * forwards each call to the background.
  */
 (() => {
   'use strict';
@@ -224,9 +225,14 @@
     clearFavorites
   };
 
-  // The service worker has no `window`; everywhere else, forward to it
-  // (handled by the 'wr-favorites' message in background.js).
-  const IS_SERVICE_WORKER = typeof window === 'undefined';
+  // The background context owns storage; everywhere else, forward to it
+  // (handled by the 'wr-favorites' message in background.js). Chrome's
+  // service worker has no `window`; Firefox's background page is a window,
+  // the one extension.getBackgroundPage() returns.
+  const IS_BACKGROUND = typeof window === 'undefined' ||
+    (typeof chrome !== 'undefined' && !!chrome.extension &&
+      typeof chrome.extension.getBackgroundPage === 'function' &&
+      chrome.extension.getBackgroundPage() === window);
 
   function callBackground(op, args) {
     return new Promise((resolve, reject) => {
@@ -244,7 +250,7 @@
     });
   }
 
-  const api = IS_SERVICE_WORKER
+  const api = IS_BACKGROUND
     ? storeApi
     : Object.fromEntries(Object.keys(storeApi).map(op => [op, (...args) => callBackground(op, args)]));
 
