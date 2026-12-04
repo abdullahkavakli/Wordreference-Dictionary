@@ -76,8 +76,25 @@
         max-width: 440px;
         font-family: "Palatino Linotype", "Book Antiqua", Palatino, "P052", "TeX Gyre Pagella", serif;
         font-size: 16px;
+        font-style: normal;
+        font-weight: 400;
+        letter-spacing: normal;
         line-height: 1.45;
+        text-transform: none;
       }
+      /* Sites often set fonts on div, span, a or * directly, and such a rule
+         beats inheritance: the bubble would take the site's typeface and lose
+         its bold. Every rule below still overrides this one. */
+      #${POPUP_ID} *:not(button) {
+        font-family: inherit;
+        font-size: inherit;
+        font-style: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        line-height: inherit;
+        text-transform: inherit;
+      }
+      #${POPUP_ID} strong { font-weight: 700; }
       #${POPUP_ID} .wr-hd {
         font-weight: 700;
         color: #6f4e37;
